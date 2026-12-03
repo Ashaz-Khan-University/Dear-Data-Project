@@ -1,15 +1,20 @@
   ArrayList<DataPoint> points = new ArrayList<DataPoint>(); // Holds one datapoint object in each row of the CSV file
   String[] days = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday"}; // One circle per day represented as clocks
   String[] categories = {"social", "work study", "travel info", "device check", "entertainment", "daily life", "other"}; // Category used for key to identify data more easily 
-  float cx = 450; // x and y coordinates of center of the circle
-  float cy = 450;
-  float radius = 120; // radius of each circle
-  float gaps = 55; // gap size between each circle
+  float cx = 380; // x and y coordinates of center of the circle
+  float cy = 350;
+  float radius = 90; // radius of each circle
+  float gaps = 40; // gap size between each circle
+  boolean[] hidden = new boolean[7]; // Stores which data will be hidden when filtered
   
   
-  
+  PFont boldFont; // bold font for the day names and key title
+  PFont normalFont; // normal font for everything else
+
   void setup () {
-    size(1100,900);
+    size(1000,700);
+    boldFont = createFont("Arial Bold", 26);
+    normalFont = createFont("Arial", 20);
     LoadData();
     
   }
@@ -69,11 +74,16 @@
       noFill();
       stroke(200);
       ellipse(cx,cy,r*2,r*2);
-      fill(150);
-      textSize(10);
-      text(days[i].substring(0,3), cx, cy - r); // Displays day on top of circle
       }
+    fill(0); // Drawing day names
+    textFont(boldFont);
+    textSize(16);
+    for (int i = 0; i < days.length; i++) { // For each day 
+      float r = radius + i * gaps;
+      text(days[i], cx, cy - r + gaps / 2); //Displays the days slighlt in between the circles for better visibility
+    }
     fill(60);
+    textFont(normalFont);
     textSize(14);
     float outer = radius + (days.length - 1) * gaps + 35; // Display times outside the clock
     for (int h = 0; h < 24; h++) {
@@ -84,13 +94,57 @@
    
   void DrawKey() { // Draws the key on the side to distinguish categories in a list format
     textAlign(LEFT,CENTER);
-    textSize(14);
-    noStroke();
+    fill(0);
+    textFont(boldFont);
+    textSize(26);
+    text("Key",760,90);
+    textFont(normalFont);
+    textSize(20);
     for (int i = 0; i < categories.length; i++) {
-      float y = 150 + i * 30;
-      fill(GetCategoryColour(categories[i]));
-      rect(880,y - 8,16,16);
+      float y = KeyY(i);
+      color c = GetCategoryColour(categories[i]);
+      if (hidden[i]) {
+        fill(255);
+        stroke(c);
+        strokeWeight(4);
+      } else if (MouseOverKey(i)) {
+        fill(lerpColor(c, color(255), 0.5));
+        stroke(0);
+        strokeWeight(2);
+      }
+        else {
+          fill(c);
+          noStroke();
+      }
+      rect(760,y - 10,20,20);
       fill(40);
-      text(categories[i], 910, y);
+      text(categories[i], 795, y);
+    }
+    strokeWeight(1);
+  }
+  
+  float KeyY (int i) { // Gets the y position of the ith square
+    return 150 + i * 36;
+  }
+  
+  boolean MouseOverKey(int i) {
+    return mouseX > 760 && mouseX < 920 && abs(mouseY - KeyY(i)) < 16;
+  }
+  
+  int CategoryNumber(String category) { // Returns the position of a category in the list
+    for (int i = 0; i < categories.length; i++) {
+      if (categories[i].equals(category)) {
+        return i;
+      }
+    }
+   return categories.length - 1;
+  }
+  
+  void mousePressed() {
+    for (int i = 0; i < categories.length; i++) {
+      if (MouseOverKey(i)) {  // If clicked while on the key square 
+        hidden[i] = !hidden[i]; // Changes between visible and invisible
+      }
     }
   }
+ 
