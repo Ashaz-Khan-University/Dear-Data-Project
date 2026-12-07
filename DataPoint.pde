@@ -28,15 +28,37 @@ class DataPoint {
   if (hidden[CategoryNumber(category)]) {
     return;
   }
-    noStroke();
+    if (IsHovered()) { // Checks if mouse is hovering over a datapoint
+      stroke(0);
+      strokeWeight(2);
+    }
+    else
+      noStroke();
     fill(GetCategoryColour(category));
-    ellipse(x,y,10,10);
+    ellipse(x,y,GetSize(),GetSize());
+    strokeWeight(1);
   }
   
   boolean IsHovered() {
-    return dist(mouseX, mouseY,x,y) < 8;
+    if (hidden[CategoryNumber(category)]) {
+      return false;
+    }
+    return dist(mouseX, mouseY,x,y) < GetSize() / 2 + 2; // The hover area must match the specific datapoint size including it's boundaries
   }
   
+  
+  float GetSize() { //Gets teh size of the datapoints based on duration
+    if (duration.equals("<1")) {
+      return 7;
+    }
+    if (duration.equals("1-2")) {
+      return 11;
+    }
+    if (duration.equals("2-5")) {
+      return 15;
+    }
+   return 19; // If Datapoint is >5
+  }
  
     
     
