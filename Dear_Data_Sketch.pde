@@ -22,17 +22,18 @@
   void draw() {
     background(250); // clear the screen each frame
     drawClock(); // Drawing 24h clock with and times
-    for (DataPoint p : points) { // go through every object in the table
-      p.Display(); // each object draws itself
+    for (DataPoint point : points) { // go through every object in the table
+      point.Display(); // each object draws itself
     }
     DrawKey(); // key will be shown on the right
+    DrawDetails(); //Draws the details with information about the highlighted datapoint
   }
     
   void LoadData() { // Method for loading the data from the csv file
     Table table = loadTable("data.csv", "header"); // Load table headings
     for (TableRow row : table.rows()) { // Getss each row for each data point
-      DataPoint p = new DataPoint (row.getString("Day"), row.getString("Time"), row.getString("Device"),row.getString("Duration"),row.getString("Category"),row.getString("Reason")); // Ensures headings match to those of the csv file
-      points.add(p); //adds all the points according to "DataPoint"
+      DataPoint point = new DataPoint (row.getString("Day"), row.getString("Time"), row.getString("Device"),row.getString("Duration"),row.getString("Category"),row.getString("Reason")); // Ensures headings match to those of the csv file
+      points.add(point); //adds all the points according to "DataPoint"
       }
     }
     
@@ -144,6 +145,27 @@
     for (int i = 0; i < categories.length; i++) {
       if (MouseOverKey(i)) {  // If clicked while on the key square 
         hidden[i] = !hidden[i]; // Changes between visible and invisible
+      }
+    }
+  }
+  
+  void DrawDetails() {
+    fill(0);
+    textFont(boldFont);
+    textSize(26);
+    textAlign(LEFT,CENTER);
+    text("Details",770,440); // Details heading written the same format as Key heading
+    textFont(normalFont);
+    textSize(17);
+    textAlign(LEFT,TOP);
+    for (DataPoint p : points) { // Checks all points to see which one is hovered over
+      if (p.IsHovered()) {
+      text("Day: " + p.day, 760, 475);
+      text("Time: " + p.time, 760, 505);
+      text("Device: " + p.device, 760, 535);
+      text("Duration: " + p.duration + " mins", 760, 565);
+      text("Category: " + p.category, 760, 595);
+      text("Reason: " + p.reason, 760, 625, 220, 60); // If reason is too long then show the rest of the message on a new line under it.
       }
     }
   }
